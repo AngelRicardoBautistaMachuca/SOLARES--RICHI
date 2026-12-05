@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de paneles solares en azoteas · Ixtapaluca–Atlautla</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<header>
+  <h1>☀️ Simulador de optimización de paneles solares en azoteas</h1>
+  <p>Trayecto Ixtapaluca → Atlautla · Cálculo de varias variables · R(β, γ, t)</p>
+</header>
+<main>
+<section class="panel" id="entradas">
+  <h2>1. Ubicación</h2>
+  <label>Punto del trayecto
+    <select id="punto"></select></label>
+  <div class="fila"><label>Latitud (°N)<input type="number" id="lat" step="0.00001"></label>
+  <label>Longitud (°)<input type="number" id="lon" step="0.00001"></label></div>
+
+  <h2>2. Datos de radiación</h2>
+  <div class="tabs" id="tabs">
+    <button data-m="manual" class="act">Manual</button>
+    <button data-m="nasa">NASA POWER</button>
+    <button data-m="csv">Pegar datos</button>
+  </div>
+  <div id="m-manual" class="modo">
+    <div class="fila"><label>Fecha<input type="date" id="fecha" value="2026-12-21"></label>
+    <label>Hora solar (h)<input type="number" id="hora" value="10" min="0" max="24" step="0.25"></label></div>
+    <label>GHI global ALLSKY_SFC_SW_DWN (W/m²)<input type="number" id="ghi" value="600" min="0"></label>
+    <label>DNI directa normal ALLSKY_SFC_SW_DNI (W/m²)<input type="number" id="dni" value="800" min="0"></label>
+    <label>DIF difusa horizontal ALLSKY_SFC_SW_DIFF (W/m²)<input type="number" id="dif" value="100" min="0"></label>
+    <p class="nota">Valores de ejemplo para probar. Reemplázalos con datos reales de NASA POWER.</p>
+  </div>
+  <div id="m-nasa" class="modo oculto">
+    <div class="fila"><label>Inicio<input type="date" id="n-ini" value="2025-01-01"></label>
+    <label>Fin<input type="date" id="n-fin" value="2025-12-31"></label></div>
+    <button id="btn-nasa" class="sec">Consultar NASA POWER</button>
+    <p class="nota" id="nasa-msg">Consulta datos horarios (máx. 366 días). Requiere internet.</p>
+  </div>
+  <div id="m-csv" class="modo oculto">
+    <textarea id="csv" rows="6" placeholder="AAAA-MM-DD,hora,GHI,DNI,DIF&#10;2026-12-21,10,600,800,100"></textarea>
+    <button id="btn-csv" class="sec">Cargar datos</button>
+    <p class="nota" id="csv-msg">Una fila por hora: fecha, hora (0–23), GHI, DNI, DIF en W/m².</p>
+  </div>
+  <div id="uso" class="oculto">
+    <h3>Cálculo sobre</h3>
+    <label class="radio"><input type="radio" name="modo" value="instante" checked> Una hora (instante)</label>
+    <label class="radio"><input type="radio" name="modo" value="periodo"> Periodo completo (energía E del panel fijo)</label>
+    <p class="nota" id="datos-info"></p>
+  </div>
+
+  <h2>3. Panel</h2>
+  <label>Inclinación β: <b id="bv"></b>°<input type="range" id="beta" min="0" max="90" step="0.5" value="19"></label>
+  <label>Orientación γ: <b id="gv"></b>° <span id="rumbo"></span><input type="range" id="gamma" min="-180" max="180" step="1" value="0"></label>
+  <label>Dirección de cambio φ: <b id="pv"></b>°<input type="range" id="phi" min="-180" max="180" step="5" value="45"></label>
+  <div class="fila"><label>Albedo ρ<input type="number" id="rho" value="0.2" min="0" max="1" step="0.05"></label>
+  <label>Modelo<select id="modelo"><option value="completo">Completo (directa + difusa + reflejada)</option><option value="simple">Simplificado (solo directa)</option></select></label></div>
+  <button id="btn-calc">Calcular y optimizar</button>
+  <p class="error" id="err"></p>
+</section>
+
+<section id="salidas" class="oculto">
+  <div class="tarjetas" id="tarjetas"></div>
+  <div class="panel rec" id="rec"></div>
+
+  <div class="panel"><h2>Gráficas</h2>
+    <div class="grid2"><div><canvas id="g-beta"></canvas></div><div><canvas id="g-gamma"></canvas></div></div>
+    <h3>Mapa de R(β, γ): máximo ★, mínimo ✕, panel ○ y gradiente →</h3>
+    <canvas id="mapa" width="720" height="300"></canvas>
+  </div>
+
+  <div class="panel"><h2>Máximos y mínimos (criterio de la segunda derivada)</h2><div id="mm"></div></div>
+  <div class="panel"><h2>Derivadas parciales y derivada direccional</h2><div id="der"></div></div>
+  <div class="panel"><h2>Comparación de posiciones</h2><div id="comp"></div></div>
+  <div class="panel"><h2>Fórmulas y procedimiento</h2>
+    <div class="formulas" id="formulas"></div><ol id="pasos"></ol></div>
+</section>
+</main>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
